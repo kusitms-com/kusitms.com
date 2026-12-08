@@ -1,8 +1,9 @@
 "use client";
 
 import { PageNavButton } from "@kusitms.com/ui";
+import { useReducedMotion } from "framer-motion";
 import Image from "next/image";
-import { useId, useState } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 import FadeIn from "@/components/shared/FadeIn";
 import { nextTabIndex } from "@/lib/tabKeys";
 import { cn } from "@/lib/utils";
@@ -21,9 +22,40 @@ export default function TeamSection({ teams: allTeams }: { teams: readonly Intro
   const teams = [...allTeams].sort((a, b) => orderOf(a.name) - orderOf(b.name));
   const headingId = useId();
   const tabsId = useId();
-  const [active, setActive] = useState(0);
+  // 사진을 쌓는 순서. 맨 뒤(가장 위)가 지금 고른 팀이고, 이전에 본 사진은 그 아래에 그대로 남는다
+  const [{ stack, direction }, setView] = useState({ stack: [0], direction: 1 });
+  const active = stack[stack.length - 1];
   const team = teams[active];
-  const move = (step: number) => setActive((index) => (index + step + teams.length) % teams.length);
+  const reduceMotion = useReducedMotion();
+  const photoRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const textRef = useRef<HTMLDivElement>(null);
+  const shownRef = useRef(active);
+
+  const select = (index: number, nextDirection = Math.sign(index - active)) => {
+    if (index === active) return;
+    setView({
+      stack: [...stack.filter((item) => item !== index), index],
+      direction: nextDirection,
+    });
+  };
+  const move = (step: 1 | -1) => select((active + step + teams.length) % teams.length, step);
+
+  // 새 사진과 글자만 누른 방향에서 들어온다. 이전 사진은 지우지 않고 아래에 두어 전환 중 흰 배경이 보이지 않는다
+  useLayoutEffect(() => {
+    if (shownRef.current === active) return;
+    shownRef.current = active;
+    const from = reduceMotion ? "none" : `translateX(${direction * 32}px)`;
+    for (const element of [photoRefs.current[active], textRef.current]) {
+      element?.animate(
+        [
+          { opacity: 0, transform: from },
+          { opacity: 1, transform: "none" },
+        ],
+        { duration: 300, easing: "ease-out" },
+      );
+    }
+  }, [active, direction, reduceMotion]);
+
   if (!team) return <IntroductionMessage message="소개 정보를 준비 중이에요" />;
 
   return (
@@ -72,12 +104,14 @@ export default function TeamSection({ teams: allTeams }: { teams: readonly Intro
                 aria-selected={index === active}
                 aria-controls={`${tabsId}-panel`}
                 tabIndex={index === active ? 0 : -1}
-                onClick={() => setActive(index)}
+                onClick={() => select(index)}
                 onKeyDown={(event) => {
                   const next = nextTabIndex(event.key, index, teams.length, "horizontal");
                   if (next === null) return;
                   event.preventDefault();
-                  setActive(next);
+                  // 끝에서 반대쪽 끝으로 넘어갈 때도 누른 방향키 쪽에서 들어온다
+                  const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+                  select(next, step);
                   document.getElementById(`${tabsId}-tab-${next}`)?.focus();
                 }}
                 className={cn(
@@ -98,16 +132,30 @@ export default function TeamSection({ teams: allTeams }: { teams: readonly Intro
             aria-labelledby={`${tabsId}-tab-${active}`}
             className="relative h-[215px] w-full max-w-[335px] overflow-hidden rounded-[6px] bg-white desktop:h-[571px] desktop:max-w-[944px] desktop:rounded-2xl"
           >
-            {team.image_link && (
-              <Image
-                key={team.image_link}
-                src={team.image_link}
-                alt={`${team.name} 운영진 사진`}
-                fill
-                sizes="(min-width: 1024px) 944px, 335px"
-                className="object-cover"
-              />
-            )}
+            {/* 모든 팀 사진을 겹쳐 두어, 섹션이 화면에 가까워지면 다른 팀 사진도 미리 받는다 */}
+            <div className="absolute inset-0 isolate">
+              {teams.map((item, index) => (
+                <div
+                  key={item.id}
+                  ref={(element) => {
+                    photoRefs.current[index] = element;
+                  }}
+                  aria-hidden={index === active ? undefined : true}
+                  className="absolute inset-0 bg-white"
+                  style={{ zIndex: stack.indexOf(index) }}
+                >
+                  {item.image_link && (
+                    <Image
+                      src={item.image_link}
+                      alt={`${item.name} 운영진 사진`}
+                      fill
+                      sizes="(min-width: 1024px) 944px, 335px"
+                      className="object-cover"
+                    />
+                  )}
+                </div>
+              ))}
+            </div>
             {/* 사진 아래쪽을 흰색으로 덮어 팀 이름·설명이 읽히게 한다(시안의 흰색 페이드) */}
             <div className="absolute inset-x-0 bottom-0 h-[45%] bg-linear-to-t from-white from-[35%] to-transparent" />
             <div className="absolute inset-x-0 top-[88px] flex justify-between px-3 desktop:top-[233px] desktop:px-8">
@@ -128,7 +176,10 @@ export default function TeamSection({ teams: allTeams }: { teams: readonly Intro
                 />
               </div>
             </div>
-            <div className="absolute inset-x-0 top-[163px] flex flex-col gap-[3px] px-10 desktop:top-[433px] desktop:gap-2 desktop:px-[108px]">
+            <div
+              ref={textRef}
+              className="absolute inset-x-0 top-[163px] flex flex-col gap-[3px] px-10 desktop:top-[433px] desktop:gap-2 desktop:px-[108px]"
+            >
               <h3 className="text-[10px] leading-normal font-bold text-label-netural desktop:text-[24px] desktop:leading-[34px] desktop:tracking-[-0.008em]">
                 {team.name}
               </h3>
