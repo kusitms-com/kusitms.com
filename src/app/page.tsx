@@ -10,6 +10,7 @@ import PartsSection from "@/components/main/PartsSection";
 import ReviewHighlightSection from "@/components/main/ReviewHighlightSection";
 import StatsSection from "@/components/main/StatsSection";
 import TeamSection from "@/components/main/TeamSection";
+import { ARCHIVE_CARDINAL } from "@/constants/archive";
 import {
   getIntroductions,
   type IntroductionData,
@@ -59,7 +60,7 @@ export default async function Home() {
   );
   let meetupProjects: MeetupItem[] = [];
   try {
-    const response = await getMeetupProjects("33", "");
+    const response = await getMeetupProjects(String(ARCHIVE_CARDINAL), "");
     meetupProjects = response.data?.meetup_list || [];
   } catch (error) {
     console.error("Failed to fetch meetup projects:", error);
