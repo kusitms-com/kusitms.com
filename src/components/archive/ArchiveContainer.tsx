@@ -25,15 +25,16 @@ export default function ArchiveContainerPage({
                 {item.name}
               </p>
               <p className="text-gray-500 text-body-8 desktop:mb-9 mb-8">{item.description}</p>
-              {/* 어드민에서 사진을 넣지 않은 활동은 글만 보여 준다 */}
+              {/* 어드민에서 사진을 넣지 않은 활동은 글만 보여 준다.
+                  Vercel 이미지 최적화 한도를 넘으면 새 이미지가 402로 깨지므로, 이미 webp인 S3 원본을 그대로 쓴다 */}
               {item.image_url1 && (
                 <Image
                   src={item.image_url1}
                   alt={item.name}
                   priority={index < 2}
+                  unoptimized
                   width={368}
                   height={245}
-                  sizes="(min-width: 1024px) 368px, 288px"
                   className={
                     "desktop:rounded-[16px] rounded-[12px] w-[288px] h-[192px] desktop:min-w-[368px] desktop:min-h-[245px] object-cover object-center"
                   }
