@@ -1,6 +1,7 @@
 import ArchiveContainerPage from "@/components/archive/ArchiveContainer";
 import Banner from "@/components/archive/Banner";
 import MeetupProjectCarousel from "@/components/main/MeetupProjectCarousel";
+import { ARCHIVE_CARDINAL } from "@/constants/archive";
 import {
   getIntroductions,
   type IntroductionActivity,
@@ -31,7 +32,7 @@ async function loadActivities(): Promise<{
 
 async function ArchivePage() {
   const activitiesPromise = loadActivities();
-  const response = await getMeetupProjects("33", "");
+  const response = await getMeetupProjects(String(ARCHIVE_CARDINAL), "");
   const meetupProjects: MeetupItem[] = response.data?.meetup_list || [];
   const { activities, message } = await activitiesPromise;
   return (
