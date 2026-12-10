@@ -125,13 +125,13 @@ export default function MeetupProjectCarousel({
             <span className="desktop:hidden">
               <br />
             </span>
-            밋업프로젝트의 서비스들을 소개해요.
+            밋업 프로젝트를 통해 탄생한 서비스를 소개해요.
             <br />
-            이번 전시회에서는 아래 서비스들을&nbsp;
+            이번 전시회에서 선보인&nbsp;
             <span className="desktop:hidden">
               <br />
             </span>
-            직접 만나보실 수 있어요.
+            다양한 서비스들을 만나보세요!
           </p>
         </div>
       )}
