@@ -19,7 +19,8 @@ export function PartImage({
   className?: string;
 }) {
   if (!src) return null;
-  return <Image src={src} alt="" width={size} height={size} className={className} />;
+  // 파트 이미지는 어드민 S3 이미지라 원본을 그대로 쓴다
+  return <Image src={src} alt="" width={size} height={size} unoptimized className={className} />;
 }
 
 interface PartCardProps {

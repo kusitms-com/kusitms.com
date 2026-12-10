@@ -237,6 +237,7 @@ export default function MeetupProjectCarousel({
               >
                 <Image
                   src={project.poster_url}
+                  unoptimized
                   alt={project.name}
                   fill
                   className="object-cover select-none"

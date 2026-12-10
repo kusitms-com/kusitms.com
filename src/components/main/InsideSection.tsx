@@ -158,6 +158,7 @@ function MeetupCoverflow({ projects }: { projects: MeetupItem[] }) {
               >
                 <Image
                   src={project.poster_url}
+                  unoptimized
                   alt=""
                   fill
                   sizes={`${Math.round(COVER.width * k)}px`}
@@ -243,6 +244,7 @@ function CompanyMedia({ activity }: { activity: IntroductionActivity | undefined
           <div key={src} className="relative h-full flex-1">
             <Image
               src={src}
+              unoptimized
               alt="기업 프로젝트 활동 사진"
               fill
               sizes="(min-width: 1024px) 847px, 100vw"
@@ -302,6 +304,8 @@ function SpeakerMedia({ speakers }: { speakers: readonly IntroductionLecture[] }
                 {photo && (
                   <Image
                     src={photo}
+                    // 로컬 사진이 없는 연사는 어드민 S3 사진을 쓰므로 그때만 최적화를 뺀다
+                    unoptimized={!photo.startsWith("/")}
                     alt=""
                     width={340}
                     height={380}
