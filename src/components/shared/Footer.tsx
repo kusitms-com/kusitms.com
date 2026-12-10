@@ -80,7 +80,7 @@ export const Footer = () => {
       logo={logo}
       mobileLogo={mobileLogo}
       contactIcons={contactIcons}
-      bylawsHref="https://kusitms-bucket.s3.ap-northeast-2.amazonaws.com/policy/kusitms_31st_policy.pdf"
+      bylawsHref="https://kusitms-bucket.s3.ap-northeast-2.amazonaws.com/policy/kusitms_34th_policy.pdf"
       scrollTopButton={<TopScrollButton />}
     />
   );
