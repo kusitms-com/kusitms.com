@@ -158,6 +158,7 @@ function MeetupCoverflow({ projects }: { projects: MeetupItem[] }) {
               >
                 <Image
                   src={project.poster_url}
+                  unoptimized
                   alt=""
                   fill
                   sizes={`${Math.round(COVER.width * k)}px`}
@@ -243,6 +244,7 @@ function CompanyMedia({ activity }: { activity: IntroductionActivity | undefined
           <div key={src} className="relative h-full flex-1">
             <Image
               src={src}
+              unoptimized
               alt="기업 프로젝트 활동 사진"
               fill
               sizes="(min-width: 1024px) 847px, 100vw"
