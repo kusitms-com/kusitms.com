@@ -261,24 +261,6 @@ function CompanyMedia({ activity }: { activity: IntroductionActivity | undefined
   );
 }
 
-// 연사 사진은 얼굴 중심 정사각형으로 잘라 둔 로컬 파일을 이름으로 찾아 쓴다(API 원본은 비율이 제각각이라 원형에서 얼굴이 잘림).
-// 로컬 파일이 없는 새 연사는 API 사진을 쓴다. 사진 파일 자체가 흑백이다
-const SPEAKER_PHOTOS: Record<string, string> = {
-  윤재영: "yoon-jaeyoung",
-  이재현: "lee-jaehyun",
-  우디: "woody",
-  김현준: "kim-hyunjun",
-  김규회: "kim-gyuhoe",
-  손재명: "son-jaemyung",
-  석종일: "seok-jongil",
-  김예찬: "kim-yechan",
-};
-
-function speakerPhoto(speaker: IntroductionLecture) {
-  const slug = SPEAKER_PHOTOS[speaker.name];
-  return slug ? `/main/renewal/inside/speaker-${slug}.webp` : speaker.image_link;
-}
-
 // 데스크톱은 다른 탭의 사진 영역(444px)과 높이를 맞추고, 연사 사진(100px)은 그 안에서 세로 가운데에 둔다
 function SpeakerMedia({ speakers }: { speakers: readonly IntroductionLecture[] }) {
   const rows = Array.from({ length: Math.ceil(speakers.length / 4) }, (_, index) =>
@@ -294,33 +276,30 @@ function SpeakerMedia({ speakers }: { speakers: readonly IntroductionLecture[] }
           key={row[0].id}
           className="grid w-full grid-cols-[repeat(4,68px)] justify-between px-3 desktop:grid-cols-[repeat(4,169.4px)] desktop:px-0"
         >
-          {row.map((speaker) => {
-            const photo = speakerPhoto(speaker);
-            return (
-              <li
-                key={speaker.id}
-                className="flex w-[68px] flex-col items-center desktop:w-[169.4px]"
-              >
-                {photo && (
-                  <Image
-                    src={photo}
-                    // 로컬 사진이 없는 연사는 어드민 S3 사진을 쓰므로 그때만 최적화를 뺀다
-                    unoptimized={!photo.startsWith("/")}
-                    alt=""
-                    width={340}
-                    height={380}
-                    className="h-[71px] w-full object-contain desktop:h-[151px]"
-                  />
-                )}
-                <p className="mt-1.5 text-center text-[8px] leading-[normal] font-semibold desktop:mt-3.5 desktop:flex desktop:flex-col desktop:gap-[3.5px] desktop:text-[14px] desktop:leading-5 desktop:tracking-[0.175px]">
-                  <span className="block text-[#7099ff] desktop:font-bold">
-                    {speaker.corporation}
-                  </span>
-                  <span className="block text-[#474752]">{speaker.name} 연사님</span>
-                </p>
-              </li>
-            );
-          })}
+          {row.map((speaker) => (
+            <li
+              key={speaker.id}
+              className="flex w-[68px] flex-col items-center desktop:w-[169.4px]"
+            >
+              {/* 연사 사진은 어드민에서 흑백·크롭·블롭 배경까지 적용된 이미지를 올린다 */}
+              {speaker.image_link && (
+                <Image
+                  src={speaker.image_link}
+                  alt=""
+                  unoptimized
+                  width={340}
+                  height={380}
+                  className="h-[71px] w-full object-contain desktop:h-[151px]"
+                />
+              )}
+              <p className="mt-1.5 text-center text-[8px] leading-[normal] font-semibold desktop:mt-3.5 desktop:flex desktop:flex-col desktop:gap-[3.5px] desktop:text-[14px] desktop:leading-5 desktop:tracking-[0.175px]">
+                <span className="block text-[#7099ff] desktop:font-bold">
+                  {speaker.corporation}
+                </span>
+                <span className="block text-[#474752]">{speaker.name} 연사님</span>
+              </p>
+            </li>
+          ))}
         </ul>
       ))}
     </div>
