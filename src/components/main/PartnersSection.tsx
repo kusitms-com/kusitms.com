@@ -37,6 +37,7 @@ export default function PartnersSection({ sponsors }: { sponsors: readonly strin
                 <Image
                   key={`${src}-${index}`}
                   src={src}
+                  unoptimized
                   alt={index < sponsors.length ? `후원사 ${index + 1}` : ""}
                   aria-hidden={index >= sponsors.length}
                   width={193}

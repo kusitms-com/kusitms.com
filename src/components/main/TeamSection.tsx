@@ -147,6 +147,7 @@ export default function TeamSection({ teams: allTeams }: { teams: readonly Intro
                   {item.image_link && (
                     <Image
                       src={item.image_link}
+                      unoptimized
                       alt={`${item.name} 운영진 사진`}
                       fill
                       sizes="(min-width: 1024px) 944px, 335px"
