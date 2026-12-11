@@ -10,11 +10,7 @@ import { type ReactNode, useEffect, useId, useState } from "react";
 import FadeIn from "@/components/shared/FadeIn";
 import { nextTabIndex } from "@/lib/tabKeys";
 import { cn } from "@/lib/utils";
-import type {
-  IntroductionActivity,
-  IntroductionData,
-  IntroductionLecture,
-} from "@/service/introductions";
+import type { IntroductionData, IntroductionLecture } from "@/service/introductions";
 import type { MeetupItem } from "@/service/projects";
 import IntroductionMessage from "./IntroductionMessage";
 
@@ -234,26 +230,17 @@ function PhotoLink({ href, children }: { href: string; children: ReactNode }) {
   );
 }
 
-// 기업 프로젝트 사진은 API(activities의 "기업 연계프로젝트")를 쓰고, 로고 롤링은 시안대로 맞춘 로컬 로고(색 반전·크기 보정 포함)를 쓴다
-function CompanyMedia({ activity }: { activity: IntroductionActivity | undefined }) {
-  const photos = [activity?.image_url1, activity?.image_url2].filter((src): src is string => !!src);
+// 기업 프로젝트 사진은 당분간 API 대신 프론트 이미지를 쓴다. 로고 롤링은 시안대로 맞춘 로컬 로고(색 반전·크기 보정 포함)를 쓴다
+function CompanyMedia() {
   return (
     <div className="relative aspect-[600/377] w-full overflow-hidden rounded-[6.7px] desktop:aspect-[847/444] desktop:rounded-[20px]">
-      <div className="absolute inset-0 flex">
-        {photos.map((src) => (
-          <div key={src} className="relative h-full flex-1">
-            <Image
-              src={src}
-              unoptimized
-              alt="기업 프로젝트 활동 사진"
-              fill
-              sizes="(min-width: 1024px) 847px, 100vw"
-              className="object-cover"
-            />
-          </div>
-        ))}
-      </div>
-      {photos.length === 0 && <IntroductionMessage message="소개 정보를 준비 중이에요" />}
+      <Image
+        src="/main/renewal/inside/company-project-34.webp"
+        alt="기업 프로젝트 활동 사진"
+        fill
+        sizes="(min-width: 1024px) 847px, 100vw"
+        className="object-cover object-[50%_30%]"
+      />
       <div className="absolute inset-0 bg-linear-to-b from-black from-[15%] to-transparent to-[80%]" />
       <LogoMarquee />
       <PhotoLink href="/projects/corporate">기업 프로젝트 보러가기</PhotoLink>
@@ -321,10 +308,10 @@ function ObMedia() {
   );
 }
 
-// 전시회·밋업데이 사진은 API 이미지 화질이 낮아 시안(833:14005) 원본(2048x1152)을 프론트 이미지로 쓴다
+// 전시회·밋업데이 사진은 API 이미지 화질이 낮아 프론트 이미지를 쓴다
 const EXHIBITION_PHOTOS = [
-  { src: "/main/renewal/inside/exhibition-hq.webp", alt: "전시회 사진", position: "54% 50%" },
-  { src: "/main/renewal/inside/meetup-day-hq.webp", alt: "밋업데이 사진", position: "34% 50%" },
+  { src: "/main/renewal/inside/exhibition-34.webp", alt: "전시회 사진", position: "52% 50%" },
+  { src: "/main/renewal/inside/meetup-day-34.webp", alt: "밋업데이 사진", position: "34% 50%" },
 ] as const;
 
 function ExhibitionMedia() {
@@ -375,11 +362,7 @@ export default function InsideSection({
   }[] = [
     {
       title: "기업 프로젝트",
-      media: (
-        <CompanyMedia
-          activity={introductions.activities.find((item) => item.name === "기업 연계프로젝트")}
-        />
-      ),
+      media: <CompanyMedia />,
       description:
         "실제 기업이 고민하고 있는 경영 · 마케팅 문제나 개발과 관련된 과제를 받아\n팀별로 아이디어를 제시해 5주간 과제를 수행하는 프로젝트예요",
       href: "/projects/corporate",
